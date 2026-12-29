@@ -1,0 +1,38 @@
+# Local secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.*
+
+# AWS SAM & local deployment configs
+.aws-sam/
+infra/samconfig.toml
+
+# Local pipeline data & caches
+local_data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Frontend build & deps
+web/node_modules/
+web/.next/
+web/out/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+*.log
+scratch/
+tmp/

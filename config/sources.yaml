@@ -1,0 +1,216 @@
+# Personal Daily News Intelligence Hub — Sources, Filters & Dynamic Categories
+# Pluggable multi-source config (RSS / Hacker News / GitHub Trending / JSON API).
+# Public-repo safe: never put private URLs, tokens, or personal credentials here.
+
+defaults:
+  max_articles_per_run: 20
+  lookback_hours: 36
+  default_category: ai
+
+# Global source / domain exclusion rules (applied to Google News RSS & other aggregators)
+# Keeps feed focused on English/international primary sources; excludes Yahoo and HK/MO/TW/CN Chinese outlets.
+filters:
+  exclude_domains:
+    - yahoo.com
+    - hk.news.yahoo.com
+    - tw.news.yahoo.com
+    - finance.yahoo.com
+    - hk01.com
+    - mingpao.com
+    - stheadline.com
+    - on.cc
+    - hket.com
+    - scmp.com
+    - rthk.hk
+    - macaodaily.com
+    - tdmlive.com
+    - udn.com
+    - ltn.com.tw
+    - chinatimes.com
+    - ettoday.net
+    - setn.com
+    - tvbs.com.tw
+    - cna.com.tw
+    - storm.mg
+    - sina.com.cn
+    - sohu.com
+    - 163.com
+    - qq.com
+    - people.com.cn
+    - xinhuanet.com
+    - globaltimes.cn
+    - chinadaily.com.cn
+    - baidu.com
+  exclude_source_names:
+    - yahoo
+    - hk01
+    - mingpao
+    - headline daily
+    - oriental daily
+    - hket
+    - south china morning post
+    - rthk
+    - macao daily
+    - udn
+    - liberty times
+    - china times
+    - ettoday
+    - setn
+    - tvbs
+    - cna
+    - sina
+    - sohu
+    - netease
+    - tencent
+    - xinhua
+    - people's daily
+    - global times
+    - china daily
+
+# Dynamic categories: add/remove freely here; Fetcher, Worker prompt, and UI read them dynamically.
+categories:
+  ai:
+    label: "AI 與前沿模型"
+    description: "LLM 架構、Agent 工程、開源權重、RAG / LoRA、AI 安全與成本優化"
+    max_per_day: 10
+  engineering:
+    label: "軟體工程與後端復盤"
+    description: "系統設計、Java / Spring Boot、AWS / Serverless、資料庫與故障復盤（Post-mortems）"
+    max_per_day: 6
+  global_news:
+    label: "國際與科技要聞"
+    description: "BBC 官方國際／科技新聞與過濾後的英文主流新聞（不含 Yahoo 及港澳台內地中文媒體）"
+    max_per_day: 4
+  hk_apac_tech:
+    label: "香港／亞太科技與職場動向"
+    description: "AWS 香港區（ap-east-1）新服務與定價異動、創科政策、DATA.GOV.HK 與客觀 IT 市場報告"
+    max_per_day: 4
+  hardware_oss:
+    label: "硬體與開源玩具"
+    description: "本地推論硬體、自組 PC/桌面設備、ESP32 / E-Ink 等開源硬體與 selfhosted 專案"
+    max_per_day: 3
+  interest:
+    label: "足球數據與戰術分析（大腦換氣區）"
+    description: "足球數據、戰術板與賽事深度解讀（每日限定 1–2 則）"
+    max_per_day: 2
+
+sources:
+  hacker_news:
+    enabled: true
+    type: hacker_news_algolia
+    min_points: 100
+    max_items: 12
+    keywords:
+      - ai
+      - llm
+      - agent
+      - rag
+      - deepseek
+      - openai
+      - anthropic
+      - gemini
+      - claude
+      - local model
+      - serverless
+      - aws
+      - postmortem
+      - distributed
+      - database
+      - spring
+      - rust
+      - python
+      - self-hosted
+      - esp32
+
+  github_trending:
+    enabled: true
+    type: github_trending
+    since: daily
+    max_items: 10
+    keywords:
+      - ai
+      - llm
+      - agent
+      - mcp
+      - rag
+      - inference
+      - lora
+      - transformer
+      - devtools
+      - cli
+      - serverless
+      - self-hosted
+      - workflow
+
+  # RSS / Atom feeds by category (add private/paid feeds via .env, never commit them here)
+  rss_feeds:
+    ai: []
+
+    engineering:
+      - name: "Cloudflare Blog"
+        url: "https://blog.cloudflare.com/rss/"
+        max_items: 2
+      - name: "AWS Architecture Blog"
+        url: "https://aws.amazon.com/blogs/architecture/feed/"
+        max_items: 2
+      - name: "Spring Blog"
+        url: "https://spring.io/blog.atom"
+        max_items: 2
+      - name: "Martin Fowler"
+        url: "https://martinfowler.com/feed.atom"
+        max_items: 1
+      # Optional alternative:
+      # - name: "InfoQ"
+      #   url: "https://feed.infoq.com"
+      #   max_items: 2
+
+    global_news:
+      - name: "BBC News - Technology"
+        url: "https://feeds.bbci.co.uk/news/technology/rss.xml"
+        max_items: 2
+      - name: "BBC News - World"
+        url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+        max_items: 2
+      - name: "Google News (EN, Filtered)"
+        url: "https://news.google.com/rss/search?q=(AI+OR+semiconductor+OR+cloud)+-site:yahoo.com+-site:hk01.com+-site:scmp.com+-site:udn.com+-site:ltn.com.tw+-site:chinatimes.com+-site:sina.com.cn+-site:xinhuanet.com&hl=en-US&gl=US&ceid=US:en"
+        exclude_cjk: true
+        apply_global_filters: true
+        max_items: 2
+
+    hk_apac_tech:
+      - name: "AWS What's New (ap-east-1 / Hong Kong)"
+        url: "https://aws.amazon.com/about-aws/whats-new/recent/feed/"
+        include_keywords: ["ap-east-1", "hong kong"]
+        max_items: 2
+      # Optional JSON API source (handled separately in Fetcher Phase 1):
+      # data_gov_hk: enabled: false (compare newly published open data datasets)
+      # Optional APAC tech news (fill exact verified RSS URL if enabled):
+      # - name: "TechNode"
+      #   url: ""
+      #   max_items: 1
+
+    hardware_oss:
+      - name: "Hackaday"
+        url: "https://hackaday.com/feed/"
+        max_items: 2
+      - name: "Reddit r/selfhosted (Weekly Top)"
+        url: "https://www.reddit.com/r/selfhosted/top/.rss?t=week"
+        max_items: 2
+      - name: "Reddit r/LocalLLaMA (Weekly Top)"
+        url: "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=week"
+        max_items: 2
+      - name: "Tom's Hardware"
+        url: "https://www.tomshardware.com/feeds/all"
+        max_items: 1
+
+    interest: []
+      # Football data & tactical analysis only (1-2 items/day).
+      # Add public RSS URLs below once verified, e.g.:
+      # - name: "Breaking The Lines"
+      #   url: "https://breakingthelines.com/feed/"
+      #   max_items: 1
+      # - name: "Total Football Analysis"
+      #   url: "https://totalfootballanalysis.com/feed"
+      #   max_items: 1
+      # NOTE: Never commit private/paid RSS links (e.g. Patreon) to this public repo.
+      #       Load them via PRIVATE_RSS_FEEDS in your gitignored .env instead.

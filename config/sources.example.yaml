@@ -1,0 +1,54 @@
+# Example Configuration for Personal Daily News Intelligence Hub
+# Copy to config/sources.yaml and customize your own categories, filters, and sources.
+# Never commit private/paid RSS links here — use PRIVATE_RSS_FEEDS in .env instead.
+
+defaults:
+  max_articles_per_run: 15
+  lookback_hours: 36
+  default_category: tech
+
+filters:
+  exclude_domains: []
+  exclude_source_names: []
+
+categories:
+  ai:
+    label: "AI & Models"
+    description: "LLM architecture, agents, open weights, RAG, and AI engineering"
+    max_per_day: 6
+  engineering:
+    label: "Software Engineering"
+    description: "System design, cloud/serverless, databases, and post-mortems"
+    max_per_day: 5
+  world:
+    label: "World & Tech News"
+    description: "Major global and technology news from primary outlets"
+    max_per_day: 4
+
+sources:
+  hacker_news:
+    enabled: true
+    type: hacker_news_algolia
+    min_points: 100
+    max_items: 8
+    keywords: ["ai", "llm", "agent", "aws", "serverless", "database", "postmortem"]
+
+  github_trending:
+    enabled: true
+    type: github_trending
+    since: daily
+    max_items: 5
+    keywords: ["ai", "llm", "agent", "mcp", "rag", "cli"]
+
+  rss_feeds:
+    engineering:
+      - name: "Cloudflare Blog"
+        url: "https://blog.cloudflare.com/rss/"
+        max_items: 2
+      - name: "AWS Architecture Blog"
+        url: "https://aws.amazon.com/blogs/architecture/feed/"
+        max_items: 2
+    world:
+      - name: "BBC News - Technology"
+        url: "https://feeds.bbci.co.uk/news/technology/rss.xml"
+        max_items: 2
