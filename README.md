@@ -29,7 +29,7 @@ flowchart LR
 
 ## Roadmap
 - [x] **Phase 0**: Architecture, dynamic config (`config/sources.yaml`), unified JSON schemas (`docs/SCHEMA.md`), public-repo security hygiene.
-- [ ] **Phase 1**: MVP pipeline (`Fetcher` + `Worker` + `Aggregator`) + `scripts/run_local.py` (local SQS/retry/DLQ dry-run) + unit tests.
+- [x] **Phase 1**: MVP pipeline (`Fetcher` + `Worker` + `Aggregator`) + `scripts/run_local.py` (local SQS/retry/DLQ dry-run) + unit tests.
 - [ ] **Phase 2**: Lightweight RAG Retriever + FastMCP Server (`get_today_news`, `search_news`) + RAG query test.
 - [ ] **Phase 3**: Mobile-first static frontend reading `latest.json` & `archive/` (with `localStorage` preferences).
 - [ ] **Phase 4**: AWS SAM `infra/template.yaml` + deployment guide.

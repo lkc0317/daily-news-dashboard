@@ -3,7 +3,7 @@
 # Public-repo safe: never put private URLs, tokens, or personal credentials here.
 
 defaults:
-  max_articles_per_run: 20
+  max_articles_per_run: 25
   lookback_hours: 36
   default_category: ai
 
@@ -80,7 +80,7 @@ categories:
   global_news:
     label: "國際與科技要聞"
     description: "BBC 官方國際／科技新聞與過濾後的英文主流新聞（不含 Yahoo 及港澳台內地中文媒體）"
-    max_per_day: 4
+    max_per_day: 10
   hk_apac_tech:
     label: "香港／亞太科技與職場動向"
     description: "AWS 香港區（ap-east-1）新服務與定價異動、創科政策、DATA.GOV.HK 與客觀 IT 市場報告"
@@ -175,7 +175,7 @@ sources:
         url: "https://news.google.com/rss/search?q=(AI+OR+semiconductor+OR+cloud)+-site:yahoo.com+-site:hk01.com+-site:scmp.com+-site:udn.com+-site:ltn.com.tw+-site:chinatimes.com+-site:sina.com.cn+-site:xinhuanet.com&hl=en-US&gl=US&ceid=US:en"
         exclude_cjk: true
         apply_global_filters: true
-        max_items: 2
+        max_items: 8
 
     hk_apac_tech:
       - name: "AWS What's New (ap-east-1 / Hong Kong)"
