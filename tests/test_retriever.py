@@ -16,7 +16,12 @@ def _seed_storage(storage: LocalStorage) -> None:
         "schema_version": "1.0",
         "date": "2026-12-28",
         "total_articles": 2,
-        "categories": {"ai": "AI", "engineering": "Engineering", "interest": "Football"},
+        "categories": {
+            "ai": "AI",
+            "engineering": "Engineering",
+            "hk_apac_tech": "HK / APAC Tech",
+            "interest": "Football",
+        },
         "articles": [
             {
                 "id": "a1",
@@ -44,7 +49,12 @@ def _seed_storage(storage: LocalStorage) -> None:
         "schema_version": "1.0",
         "date": "2026-12-29",
         "total_articles": 2,
-        "categories": {"ai": "AI", "engineering": "Engineering", "interest": "Football"},
+        "categories": {
+            "ai": "AI",
+            "engineering": "Engineering",
+            "hk_apac_tech": "HK / APAC Tech",
+            "interest": "Football",
+        },
         "articles": [
             {
                 "id": "b1",
@@ -110,6 +120,8 @@ class TestKeywordRetriever(unittest.TestCase):
             by_tag = retriever.search(tag="serverless")
             self.assertEqual(len(by_tag), 1)
             self.assertEqual(by_tag[0].article["id"], "b2")
+            today = retriever.get_today()
+            self.assertIn(by_tag[0].article["category"], today["categories"])
 
             by_date = retriever.search(date_from="2026-12-29", date_to="2026-12-29")
             self.assertEqual({r.article["id"] for r in by_date}, {"b1", "b2"})

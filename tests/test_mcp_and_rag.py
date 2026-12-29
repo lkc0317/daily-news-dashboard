@@ -65,6 +65,12 @@ class TestMcpAndRag(unittest.TestCase):
             self.assertEqual(hits[0]["id"], "x2")
             self.assertEqual(hits[0]["date"], "2026-12-29")
 
+            # Invalid top_k safely falls back to default (5) instead of raising
+            fallback_hits = search_news(query="", top_k="invalid", retriever=retriever)  # type: ignore[arg-type]
+            self.assertEqual(len(fallback_hits), 2)
+            none_hits = search_news(query="", top_k=None, retriever=retriever)  # type: ignore[arg-type]
+            self.assertEqual(len(none_hits), 2)
+
     def test_rag_prompt_wraps_untrusted_context_and_formats_citations(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             storage = LocalStorage(Path(tmp))

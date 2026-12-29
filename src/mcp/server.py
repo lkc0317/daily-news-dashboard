@@ -38,7 +38,11 @@ def search_news(
 ) -> list[dict[str, Any]]:
     """Search daily news archives by keyword, tag, category, and date range."""
     active_retriever = retriever or _build_default_retriever()
-    clamped_k = max(1, min(int(top_k), 20))
+    try:
+        parsed_k = int(top_k)
+    except (TypeError, ValueError):
+        parsed_k = 5
+    clamped_k = max(1, min(parsed_k, 20))
     results = active_retriever.search(
         query=query,
         tag=tag,
