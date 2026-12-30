@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>每日情報閱讀室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #F3F5F7;
+      --surface: #FFFFFF;
+      --ink: #16202A;
+      --muted: #5A6B7B;
+      --rule: #DCE2E8;
+      --accent: #0B5D6B;
+      --accent-soft: #E6F1F3;
+      --fallback: #B45309;
+      --fallback-soft: #FEF3C7;
+      --radius: 6px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      min-height: 100vh;
+      max-width: 1060px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    /* Sidebar / Mobile header */
+    .rail {
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule);
+      padding: 16px 18px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .date-select {
+      appearance: none;
+      background: var(--canvas);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 11px;
+      background: var(--canvas);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .toggle-btn {
+      height: 36px;
+      padding: 0 11px;
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cat-nav {
+      display: flex;
+      gap: 4px;
+      margin: 12px -18px 0;
+      padding: 0 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cat-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 10px 11px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-btn[aria-current="true"] {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cat-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cat-btn[aria-current="true"] .cat-count {
+      color: var(--accent);
+    }
+
+    .rail-footer {
+      display: none;
+    }
+
+    /* Main reading column */
+    .main {
+      padding: 20px 18px 48px;
+    }
+
+    .stream-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .stream-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .stream-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .active-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .clear-btn {
+      padding: 2px 8px;
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .article-list {
+      background: var(--surface);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .article-item {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--rule);
+      transition: opacity 150ms ease;
+    }
+
+    .article-item:last-child {
+      border-bottom: none;
+    }
+
+    .article-item.is-read {
+      opacity: 0.62;
+    }
+
+    .article-headline {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.42;
+      letter-spacing: -0.01em;
+    }
+
+    .article-headline a {
+      color: var(--ink);
+    }
+
+    .article-headline a:hover {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .article-summary {
+      margin: 8px 0 0;
+      max-width: 68ch;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.68;
+    }
+
+    .fallback-note {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--fallback-soft);
+      color: var(--fallback);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    .source-name {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .tag-btn {
+      background: var(--canvas);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tag-btn:hover,
+    .tag-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 3px 9px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .action-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .details-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--rule);
+      max-width: 68ch;
+    }
+
+    .key-points {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .key-points li + li {
+      margin-top: 6px;
+    }
+
+    .source-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .state-box strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .mobile-footer {
+      margin-top: 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Desktop sticky rail */
+    @media (min-width: 960px) {
+      .app {
+        grid-template-columns: 248px minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .rail {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        border-bottom: none;
+        border-right: 1px solid var(--rule);
+        padding: 28px 20px 24px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .brand-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .brand {
+        font-size: 22px;
+      }
+
+      .date-select {
+        width: 100%;
+      }
+
+      .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 16px;
+      }
+
+      .search-input {
+        flex: none;
+      }
+
+      .cat-nav {
+        flex-direction: column;
+        margin: 20px 0 0;
+        padding: 0;
+        overflow: visible;
+        gap: 2px;
+      }
+
+      .cat-btn {
+        width: 100%;
+        justify-content: space-between;
+        padding: 7px 10px;
+        border-bottom: none;
+        border-left: 2px solid transparent;
+        border-radius: 0 var(--radius) var(--radius) 0;
+      }
+
+      .cat-btn[aria-current="true"] {
+        background: var(--accent-soft);
+        border-left-color: var(--accent);
+      }
+
+      .rail-footer {
+        display: block;
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 1px solid var(--rule);
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .main {
+        padding: 28px 40px 64px;
+      }
+
+      .stream-inner {
+        max-width: 680px;
+      }
+
+      .article-item {
+        padding: 22px 24px;
+      }
+
+      .mobile-footer {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .article-item {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" aria-label="篩選與導覽">
+      <div class="brand-row">
+        <h1 class="brand">每日情報</h1>
+        <select id="dateSelect" class="date-select" aria-label="選擇日報日期"></select>
+      </div>
+
+      <div class="controls-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="搜尋標題、摘要或標籤" aria-label="搜尋文章" />
+        <button id="unreadToggle" class="toggle-btn" type="button" aria-pressed="false">只看未讀</button>
+      </div>
+
+      <nav id="categoryNav" class="cat-nav" aria-label="分類篩選"></nav>
+
+      <div id="railFooter" class="rail-footer"></div>
+    </aside>
+
+    <main class="main">
+      <div class="stream-inner">
+        <header class="stream-header">
+          <h2 id="streamTitle" class="stream-title">載入中…</h2>
+          <span id="streamMeta" class="stream-meta"></span>
+        </header>
+
+        <div id="activeFilterBar" class="active-filter-bar" hidden></div>
+        <section id="contentArea" aria-live="polite"></section>
+        <footer id="mobileFooter" class="mobile-footer"></footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEYS = {
+        saved: "pndh_saved_ids_v1",
+        read: "pndh_read_ids_v1",
+        unreadOnly: "pndh_unread_only_v1"
+      };
+
+      const state = {
+        dataBase: resolveDataBaseUrl(),
+        archiveDates: [],
+        selectedDate: "latest",
+        digest: null,
+        activeCategory: "__all__",
+        activeTag: "",
+        searchQuery: "",
+        expandedIds: new Set(),
+        savedIds: loadIdSet(STORAGE_KEYS.saved),
+        readIds: loadIdSet(STORAGE_KEYS.read),
+        unreadOnly: loadBool(STORAGE_KEYS.unreadOnly)
+      };
+
+      const elDateSelect = document.getElementById("dateSelect");
+      const elSearchInput = document.getElementById("searchInput");
+      const elUnreadToggle = document.getElementById("unreadToggle");
+      const elCategoryNav = document.getElementById("categoryNav");
+      const elStreamTitle = document.getElementById("streamTitle");
+      const elStreamMeta = document.getElementById("streamMeta");
+      const elFilterBar = document.getElementById("activeFilterBar");
+      const elContentArea = document.getElementById("contentArea");
+      const elRailFooter = document.getElementById("railFooter");
+      const elMobileFooter = document.getElementById("mobileFooter");
+
+      function resolveDataBaseUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const override = params.get("data");
+        if (override) {
+          const trimmed = override.trim().replace(/\/+$/, "");
+          if (trimmed.startsWith("/") || trimmed.startsWith("./") || trimmed.startsWith("https://")) {
+            return trimmed;
+          }
+        }
+        return "./data";
+      }
+
+      function safeExternalUrl(raw) {
+        if (typeof raw !== "string") return "";
+        try {
+          const parsed = new URL(raw);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed.href;
+          }
+        } catch (_err) {
+          return "";
+        }
+        return "";
+      }
+
+      function loadIdSet(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          const arr = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(arr) ? arr.map(String) : []);
+        } catch (_err) {
+          return new Set();
+        }
+      }
+
+      function saveIdSet(key, setObj) {
+        try {
+          localStorage.setItem(key, JSON.stringify(Array.from(setObj)));
+        } catch (_err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadBool(key) {
+        try {
+          return localStorage.getItem(key) === "1";
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function saveBool(key, value) {
+        try {
+          localStorage.setItem(key, value ? "1" : "0");
+        } catch (_err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      async function fetchJson(relativePath) {
+        const url = state.dataBase + "/" + relativePath.replace(/^\/+/, "");
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status + " (" + relativePath + ")");
+        }
+        return res.json();
+      }
+
+      function clearEl(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function formatCost(usage) {
+        if (!usage || typeof usage.estimated_cost_usd !== "number") return "";
+        const val = usage.estimated_cost_usd;
+        if (val === 0) return "$0.00";
+        return "$" + val.toFixed(4);
+      }
+
+      function getFilteredArticles() {
+        const articles = (state.digest && Array.isArray(state.digest.articles))
+          ? state.digest.articles
+          : [];
+        const query = state.searchQuery.trim().toLowerCase();
+        const tagFilter = state.activeTag.trim().toLowerCase();
+
+        return articles.filter((art) => {
+          const id = String(art.id || "");
+          if (state.activeCategory === "__saved__") {
+            if (!state.savedIds.has(id)) return false;
+          } else if (state.activeCategory !== "__all__") {
+            if (String(art.category || "") !== state.activeCategory) return false;
+          }
+
+          if (state.unreadOnly && state.readIds.has(id)) {
+            return false;
+          }
+
+          if (tagFilter) {
+            const tags = Array.isArray(art.tags) ? art.tags.map((t) => String(t).toLowerCase()) : [];
+            if (!tags.some((t) => t === tagFilter)) return false;
+          }
+
+          if (query) {
+            const haystack = [
+              art.title || "",
+              art.summary || "",
+              art.source || "",
+              Array.isArray(art.key_points) ? art.key_points.join(" ") : "",
+              Array.isArray(art.tags) ? art.tags.join(" ") : ""
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+
+          return true;
+        });
+      }
+
+      function renderDateSelect() {
+        clearEl(elDateSelect);
+        const latestOpt = document.createElement("option");
+        latestOpt.value = "latest";
+        latestOpt.textContent = state.digest && state.digest.date
+          ? "最新 (" + state.digest.date + ")"
+          : "最新一期";
+        elDateSelect.appendChild(latestOpt);
+
+        state.archiveDates.forEach((entry) => {
+          const dateStr = String(entry.date || "");
+          if (!dateStr) return;
+          const opt = document.createElement("option");
+          opt.value = dateStr;
+          opt.textContent = dateStr + " (" + (entry.total_articles || 0) + " 篇)";
+          elDateSelect.appendChild(opt);
+        });
+
+        elDateSelect.value = state.selectedDate;
+      }
+
+      function renderCategories() {
+        clearEl(elCategoryNav);
+        const digest = state.digest || {};
+        const articles = Array.isArray(digest.articles) ? digest.articles : [];
+        const labels = digest.categories || {};
+        const counts = {};
+        let savedInDigest = 0;
+
+        articles.forEach((art) => {
+          const cat = String(art.category || "");
+          counts[cat] = (counts[cat] || 0) + 1;
+          if (state.savedIds.has(String(art.id || ""))) {
+            savedInDigest += 1;
+          }
+        });
+
+        const items = [
+          { key: "__all__", label: "全部", count: articles.length }
+        ];
+
+        Object.keys(labels).forEach((key) => {
+          if (counts[key]) {
+            items.push({ key, label: labels[key], count: counts[key] });
+          }
+        });
+
+        Object.keys(counts).forEach((key) => {
+          if (!Object.prototype.hasOwnProperty.call(labels, key)) {
+            items.push({ key, label: key, count: counts[key] });
+          }
+        });
+
+        items.push({ key: "__saved__", label: "已收藏", count: savedInDigest });
+
+        items.forEach((item) => {
+          const btn = el("button", "cat-btn");
+          btn.type = "button";
+          btn.setAttribute("aria-current", state.activeCategory === item.key ? "true" : "false");
+          btn.appendChild(el("span", "", item.label));
+          btn.appendChild(el("span", "cat-count", String(item.count)));
+          btn.addEventListener("click", () => {
+            state.activeCategory = item.key;
+            render();
+          });
+          elCategoryNav.appendChild(btn);
+        });
+      }
+
+      function renderFooter() {
+        const digest = state.digest;
+        if (!digest) {
+          elRailFooter.textContent = "";
+          elMobileFooter.textContent = "";
+          return;
+        }
+        const usage = digest.total_usage || {};
+        const costText = formatCost(usage);
+        const tokens = (Number(usage.input_tokens || 0) + Number(usage.output_tokens || 0)).toLocaleString("en-US");
+        const summary = "本期 " + (digest.total_articles || 0) + " 篇"
+          + (costText ? "，預估 " + costText : "")
+          + (tokens !== "0" ? "（" + tokens + " tokens）" : "");
+        elRailFooter.textContent = summary;
+        elMobileFooter.textContent = summary;
+      }
+
+      function renderFilterBar() {
+        clearEl(elFilterBar);
+        const hasTag = Boolean(state.activeTag);
+        const hasQuery = Boolean(state.searchQuery.trim());
+        if (!hasTag && !hasQuery) {
+          elFilterBar.hidden = true;
+          return;
+        }
+        elFilterBar.hidden = false;
+        const desc = [];
+        if (hasTag) desc.push("標籤：" + state.activeTag);
+        if (hasQuery) desc.push("關鍵字：「" + state.searchQuery.trim() + "」");
+        elFilterBar.appendChild(el("span", "", "篩選中：" + desc.join("，")));
+
+        const clearBtn = el("button", "clear-btn", "清除篩選");
+        clearBtn.type = "button";
+        clearBtn.addEventListener("click", () => {
+          state.activeTag = "";
+          state.searchQuery = "";
+          elSearchInput.value = "";
+          render();
+        });
+        elFilterBar.appendChild(clearBtn);
+      }
+
+      function renderArticles() {
+        clearEl(elContentArea);
+        if (!state.digest) return;
+
+        const filtered = getFilteredArticles();
+        const labels = state.digest.categories || {};
+        const title = state.activeCategory === "__all__"
+          ? "今日全部"
+          : state.activeCategory === "__saved__"
+            ? "已收藏"
+            : (labels[state.activeCategory] || state.activeCategory);
+
+        elStreamTitle.textContent = title;
+        elStreamMeta.textContent = filtered.length + " 篇" + (state.digest.date ? " / " + state.digest.date : "");
+
+        if (filtered.length === 0) {
+          const box = el("div", "state-box");
+          box.appendChild(el("strong", "", "目前沒有符合條件的文章"));
+          box.appendChild(el("span", "", "試著清除關鍵字、取消「只看未讀」，或切換其他分類與日期。"));
+          elContentArea.appendChild(box);
+          return;
+        }
+
+        const list = el("div", "article-list");
+        filtered.forEach((art) => {
+          const id = String(art.id || "");
+          const isSaved = state.savedIds.has(id);
+          const isRead = state.readIds.has(id);
+          const isExpanded = state.expandedIds.has(id);
+          const safeUrl = safeExternalUrl(art.url);
+
+          const item = el("article", "article-item" + (isRead ? " is-read" : ""));
+
+          const heading = el("h3", "article-headline");
+          if (safeUrl) {
+            const link = el("a", "", art.title || "未命名文章");
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            heading.appendChild(link);
+          } else {
+            heading.textContent = art.title || "未命名文章";
+          }
+          item.appendChild(heading);
+
+          if (art.summary) {
+            item.appendChild(el("p", "article-summary", art.summary));
+          }
+
+          if (art.content_fallback) {
+            item.appendChild(el("span", "fallback-note", "來源限制，僅依標題與簡介摘要"));
+          }
+
+          const meta = el("div", "article-meta");
+          const metaLeft = el("div", "meta-left");
+          if (art.source) {
+            metaLeft.appendChild(el("span", "source-name", art.source));
+          }
+          if (Array.isArray(art.tags)) {
+            art.tags.slice(0, 4).forEach((tag) => {
+              const tStr = String(tag);
+              const tBtn = el("button", "tag-btn", tStr);
+              tBtn.type = "button";
+              tBtn.setAttribute("aria-pressed", state.activeTag.toLowerCase() === tStr.toLowerCase() ? "true" : "false");
+              tBtn.addEventListener("click", () => {
+                state.activeTag = state.activeTag.toLowerCase() === tStr.toLowerCase() ? "" : tStr;
+                render();
+              });
+              metaLeft.appendChild(tBtn);
+            });
+          }
+          meta.appendChild(metaLeft);
+
+          const actions = el("div", "action-row");
+          const hasPoints = Array.isArray(art.key_points) && art.key_points.length > 0;
+          if (hasPoints) {
+            const expandBtn = el("button", "action-btn", isExpanded ? "收合重點" : "展開重點");
+            expandBtn.type = "button";
+            expandBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+            expandBtn.addEventListener("click", () => {
+              if (state.expandedIds.has(id)) {
+                state.expandedIds.delete(id);
+              } else {
+                state.expandedIds.add(id);
+              }
+              renderArticles();
+            });
+            actions.appendChild(expandBtn);
+          }
+
+          const saveBtn = el("button", "action-btn", isSaved ? "已收藏" : "收藏");
+          saveBtn.type = "button";
+          saveBtn.setAttribute("aria-pressed", isSaved ? "true" : "false");
+          saveBtn.addEventListener("click", () => {
+            if (state.savedIds.has(id)) {
+              state.savedIds.delete(id);
+            } else {
+              state.savedIds.add(id);
+            }
+            saveIdSet(STORAGE_KEYS.saved, state.savedIds);
+            render();
+          });
+          actions.appendChild(saveBtn);
+
+          const readBtn = el("button", "action-btn", isRead ? "已讀" : "標記已讀");
+          readBtn.type = "button";
+          readBtn.setAttribute("aria-pressed", isRead ? "true" : "false");
+          readBtn.addEventListener("click", () => {
+            if (state.readIds.has(id)) {
+              state.readIds.delete(id);
+            } else {
+              state.readIds.add(id);
+            }
+            saveIdSet(STORAGE_KEYS.read, state.readIds);
+            renderArticles();
+          });
+          actions.appendChild(readBtn);
+
+          meta.appendChild(actions);
+          item.appendChild(meta);
+
+          if (isExpanded && hasPoints) {
+            const details = el("div", "details-panel");
+            const ul = el("ul", "key-points");
+            art.key_points.forEach((pt) => {
+              ul.appendChild(el("li", "", String(pt)));
+            });
+            details.appendChild(ul);
+            if (safeUrl) {
+              const readMore = el("a", "source-link", "閱讀原文");
+              readMore.href = safeUrl;
+              readMore.target = "_blank";
+              readMore.rel = "noopener noreferrer";
+              details.appendChild(readMore);
+            }
+            item.appendChild(details);
+          }
+
+          list.appendChild(item);
+        });
+
+        elContentArea.appendChild(list);
+      }
+
+      function renderError(message) {
+        clearEl(elContentArea);
+        elStreamTitle.textContent = "無法載入日報";
+        elStreamMeta.textContent = "";
+        const box = el("div", "state-box");
+        box.appendChild(el("strong", "", "讀取資料失敗：" + message));
+        box.appendChild(
+          el("span", "", "請確認已執行 python scripts/run_local.py 產出 local_data/latest.json，或以 python scripts/serve_web.py 啟動本機預覽伺服器。")
+        );
+        elContentArea.appendChild(box);
+      }
+
+      function render() {
+        elUnreadToggle.setAttribute("aria-pressed", state.unreadOnly ? "true" : "false");
+        renderDateSelect();
+        renderCategories();
+        renderFilterBar();
+        renderArticles();
+        renderFooter();
+      }
+
+      async function loadSelectedDigest(dateValue) {
+        state.selectedDate = dateValue;
+        state.activeTag = "";
+        try {
+          if (dateValue === "latest") {
+            state.digest = await fetchJson("latest.json");
+          } else {
+            state.digest = await fetchJson("archive/" + encodeURIComponent(dateValue) + ".json");
+          }
+          render();
+        } catch (err) {
+          renderError(err instanceof Error ? err.message : String(err));
+        }
+      }
+
+      async function init() {
+        elUnreadToggle.addEventListener("click", () => {
+          state.unreadOnly = !state.unreadOnly;
+          saveBool(STORAGE_KEYS.unreadOnly, state.unreadOnly);
+          render();
+        });
+
+        elSearchInput.addEventListener("input", (event) => {
+          state.searchQuery = event.target.value || "";
+          renderFilterBar();
+          renderArticles();
+        });
+
+        elDateSelect.addEventListener("change", (event) => {
+          loadSelectedDigest(event.target.value);
+        });
+
+        try {
+          const [latest, index] = await Promise.all([
+            fetchJson("latest.json"),
+            fetchJson("archive/index.json").catch(() => ({ dates: [] }))
+          ]);
+          state.digest = latest;
+          state.archiveDates = Array.isArray(index.dates) ? index.dates : [];
+          render();
+        } catch (err) {
+          renderError(err instanceof Error ? err.message : String(err));
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
